@@ -64,7 +64,25 @@ target_include_directories(test_24h_continuity PRIVATE
     ${RTMIDI_INCLUDE_DIRS}
 )
 
+# Answers snd_seq_subscribe_port itself, so it needs ALSA's headers and a sequencer (/dev/snd/seq) with one readable port.
+add_executable(test_refused_port test_refused_port.cpp)
+target_link_libraries(test_refused_port
+    PRIVATE
+    mtcreceiver
+    GTest::gtest_main
+    ${RTMIDI_LIBRARIES}
+    asound
+    ${CMAKE_DL_LIBS}
+    pthread
+)
+set_target_properties(test_refused_port PROPERTIES ENABLE_EXPORTS ON)
+target_include_directories(test_refused_port PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/..
+    ${RTMIDI_INCLUDE_DIRS}
+)
+
 include(GoogleTest)
 gtest_discover_tests(test_callback)
 gtest_discover_tests(test_no_plus_two_compensation)
 gtest_discover_tests(test_24h_continuity)
+gtest_discover_tests(test_refused_port)
