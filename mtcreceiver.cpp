@@ -276,10 +276,6 @@ MtcReceiver::MtcReceiver( 	RtMidi::Api api,
         throw std::runtime_error("MtcReceiver: no MIDI ports available");
     }
 
-	// Set and detach our threaded checker loop
-	std::thread checkerThread( &MtcReceiver::threadedChecker, this );
-	checkerThread.detach();
-
     // Set the midi callback function to process incoming midi messages
     RtMidiIn::setCallback( &midiCallback, (void*) this );
 
@@ -296,6 +292,13 @@ MtcReceiver::MtcReceiver( 	RtMidi::Api api,
 	}
     
     clientStartTimestamp = ns_now();
+
+	// Set and detach our threaded checker loop. Last, on purpose: if openPort
+	// throws there is no object, and a thread started before it would go on for
+	// ever over freed memory and hold isTimecodeRunning (static) down for the
+	// receiver of the next try. (1amfwm7qc42)
+	std::thread checkerThread( &MtcReceiver::threadedChecker, this );
+	checkerThread.detach();
 }
 
 //////////////////////////////////////////////////////////
